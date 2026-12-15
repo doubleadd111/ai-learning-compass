@@ -1,6 +1,6 @@
 """学习罗盘 Windows 桌面版。"""
 
-VERSION = "2026.10.14"
+VERSION = "2026.10.14.1"
 DISPLAY_VERSION = VERSION
 
 

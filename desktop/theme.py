@@ -84,6 +84,10 @@ def apply_theme(app, choice="system"):
         QLabel#eyebrow {{ font-size:11px; font-weight:600; letter-spacing:1px; }}
         QLabel#heading {{ font-size:28px; font-weight:700; }}
         QLabel#brand {{ font-size:18px; font-weight:600; }}
+        QLabel#notificationTitle {{ font-size:16px; font-weight:600; }}
+        QPushButton#notificationClose {{ background:transparent; color:{muted}; border:1px solid transparent; padding:4px 8px; min-height:20px; border-radius:7px; }}
+        QPushButton#notificationClose:hover, QPushButton#notificationClose[hovered="true"] {{ background:{hover}; color:{accent}; border-color:{line}; }}
+        QPushButton[notificationAction="true"] {{ padding:6px 14px; min-height:20px; border-radius:8px; }}
         QLabel#dayNumber {{ font-size:19px; font-weight:600; }}
         QLabel#timer {{ font:80px 'Consolas'; color:{ink}; }}
         QLabel#notice {{ background:{hover}; color:{ink}; padding:12px 16px; border-radius:10px; }}

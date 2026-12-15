@@ -135,6 +135,8 @@ def main():
                 report['trash'] = check_trash(window)
                 from desktop.organizer_check import check_organizer
                 report['organizer'] = check_organizer()
+                from desktop.notification_check import check_notifications
+                report['notifications'] = check_notifications(window)
                 if args.guide_window_check:
                     from desktop.guide import open_guide
                     guide = open_guide(window, "modify")

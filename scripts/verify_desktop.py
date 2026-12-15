@@ -93,6 +93,8 @@ def main():
         report['experience']=first['experience']
         report['trash'] = first['trash']
         report['organizer'] = first['organizer']
+        assert first['notifications']['success']
+        report['notifications'] = first['notifications']
         report['fresh_restart_report'] = True
         if args.input_scope:
             assert first['input_scope']['success']
@@ -129,6 +131,8 @@ def main():
             report['native_trash'] = native_report['trash']
             assert native_report['organizer']['success']
             report['native_organizer'] = native_report['organizer']
+            assert native_report['notifications']['success'] and native_report['notifications']['native_non_activating']
+            report['native_notifications'] = native_report['notifications']
             assert native_report["plan_deletion"]["success"]
             report["native_plan_deletion"] = native_report["plan_deletion"]
             assert native_report["plan_history"]["success"]

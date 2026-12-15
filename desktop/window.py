@@ -159,6 +159,7 @@ class MainWindow(QMainWindow):
         self.resize(1220, 820)
         self.setMinimumSize(980, 680)
         self.tray = None
+        self.notification_card = None
         self.tools = ToolWindows(self)
         QApplication.instance()._learning_tool_windows = self.tools
         self._build()
@@ -616,10 +617,31 @@ class MainWindow(QMainWindow):
         self.raise_()
         self.activateWindow()
 
-    def notify(self, title, text):
+    def notify(self, title, text, *, task_id=None, task_count=0):
         self.notice.setText(text)
-        if self.tray:
-            self.tray.showMessage(title, text, QSystemTrayIcon.MessageIcon.Information, 8000)
+        from desktop.notifications import NotificationCard
+        if self.notification_card is None:
+            self.notification_card = NotificationCard()
+        if task_id is not None:
+            action_text = '查看任务'
+        elif task_count:
+            action_text = '查看提醒'
+        elif title.startswith(('专注', '休息')):
+            action_text = '查看专注'
+        else:
+            action_text = '打开学习罗盘'
+        def open_target():
+            if self.exiting:
+                return
+            self.reveal()
+            if task_id is not None:
+                self.open_task_detail(task_id)
+            elif task_count:
+                self.open_reminders()
+            elif title.startswith(('专注', '休息')):
+                self.navigate(3)
+        self.notification_card.present(title, text, action_text=action_text,
+                                       callback=open_target, screen=self.screen())
 
     def safe(self, operation):
         try:
@@ -1645,8 +1667,8 @@ class MainWindow(QMainWindow):
             return
         due = self.store.due_reminders(datetime.now())
         if due:
-            text = f"有 {len(due)} 项学习任务等待你，打开今日页面查看。" if len(due) > 1 else f"该学一点了：{due[0]['task'].title}"
-            self.notify("学习提醒", text)
+            text = f"有 {len(due)} 项任务已到提醒时间，可在提醒中心查看。" if len(due) > 1 else due[0]['task'].title
+            self.notify("学习提醒", text, task_id=due[0]['id'] if len(due)==1 else None, task_count=len(due))
 
     def change_theme(self, *_args):
         value = self.theme_picker.currentData()
@@ -1684,7 +1706,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             self.hide()
             if not self.store.setting("tray_explained", False):
-                self.tray.showMessage("学习罗盘仍在运行", "提醒和计时会继续。从右下角托盘菜单选择“完全退出”可停止软件。")
+                self.notify("已收起到托盘", "提醒和计时会继续。要停止软件，请从托盘菜单选择“完全退出”。")
                 self.store.set_setting("tray_explained", True)
         else:
             if not self.tools.close_all():
@@ -1698,4 +1720,8 @@ class MainWindow(QMainWindow):
             self.cancel_request()
             close_guide()
             if hasattr(self,'capture_hotkey'):self.capture_hotkey.close()
+            if self.notification_card is not None:
+                self.notification_card.close()
+                self.notification_card.deleteLater()
+                self.notification_card = None
             event.accept()

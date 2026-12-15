@@ -9,7 +9,7 @@ BASE_VERSION = '.'.join(VERSION.split('.')[:3])
 
 def test_patch_version_and_installer_are_consistent():
     root = Path(__file__).resolve().parents[1]
-    assert VERSION == DISPLAY_VERSION == "2026.10.14"
+    assert VERSION == DISPLAY_VERSION == "2026.10.14.1"
     assert f'#define AppVersion "{BASE_VERSION}"' in (root / "packaging" / "installer.iss").read_text(encoding="utf-8")
     log = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     legacy = (root / "CHANGELOG-legacy.md").read_text(encoding="utf-8")
